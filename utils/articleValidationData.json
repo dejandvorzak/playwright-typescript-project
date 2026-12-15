@@ -1,0 +1,16 @@
+[
+     {
+          "missingField": "title",
+          "title": "",
+          "description": "Missing a required field",
+          "body": "Some body",
+          "expectedError": "title can't be blank"
+     },
+     {
+          "missingField": "body",
+          "title": "Article without body",
+          "description": "Missing a required field",
+          "body": "",
+          "expectedError": "body can't be blank"
+     }
+]

@@ -1,0 +1,20 @@
+[
+     {
+          "missingField": "username",
+          "username": "",
+          "email": "missing.username@example.com",
+          "password": "Passw0rd!123"
+     },
+     {
+          "missingField": "email",
+          "username": "missingemail",
+          "email": "",
+          "password": "Passw0rd!123"
+     },
+     {
+          "missingField": "password",
+          "username": "missingpassword",
+          "email": "missing.password@example.com",
+          "password": ""
+     }
+]
