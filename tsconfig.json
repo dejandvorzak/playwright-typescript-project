@@ -16,6 +16,7 @@
     "pageobjects/**/*.ts",
     "utils/**/*.ts",
     "tests/**/*.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "playwright.service.config.ts"
   ]
 }
