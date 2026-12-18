@@ -19,6 +19,8 @@ jobs:
       with:
         creds: ${{ secrets.AZURE_CREDENTIALS }}
     - name: Run Playwright tests
+      env:
+        PLAYWRIGHT_SERVICE_URL: ${{ secrets.PLAYWRIGHT_SERVICE_URL }}
       run: npx playwright test --config=playwright.service.config.ts --workers=4
     - uses: actions/upload-artifact@v5
       if: ${{ !cancelled() }}
