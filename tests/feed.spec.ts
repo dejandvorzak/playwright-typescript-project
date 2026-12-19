@@ -32,11 +32,12 @@ test.describe('Feed and navigation', () => {
         await homePage.goTo();
         await homePage.selectFeed('Your Feed');
 
-        await homePage.articleAuthors.first().waitFor();
-        const count = await homePage.articleAuthors.count();
-        for (let i = 0; i < count; ++i) {
-            await expect(homePage.articleAuthors.nth(i)).toContainText('johndoe');
-        }
+        // The Global Feed stays rendered until Your Feed loads, so retry until every listed author is johndoe.
+        await expect(async () => {
+            const authors = (await homePage.articleAuthors.allTextContents()).map(author => author.trim());
+            expect(authors.length).toBeGreaterThan(0);
+            expect(authors.every(author => author === 'johndoe')).toBe(true);
+        }).toPass({ timeout: 10_000 });
     });
 
     customtest('Your Feed is empty when following nobody', async ({ loggedInPage, apiUtils }) => {
