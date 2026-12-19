@@ -8,9 +8,12 @@ are set up through the REST API, so UI tests stay fast, independent and focused 
 - [Playwright Test](https://playwright.dev/) – test runner, browser automation and API requests
 - TypeScript (strict mode)
 - ESLint with `typescript-eslint` (including `no-floating-promises` to catch missing `await`)
+- GitHub Actions + [Azure Playwright Workspaces](https://aka.ms/pww/docs) – CI with cloud-hosted browsers
 
 ## Project structure
 ```
+├── .github/workflows/
+│   └── playwright.yml CI pipeline (GitHub Actions)
 ├── pageobjects/       Page objects (one class per page + Navbar) and POManager
 ├── tests/             Test specs: authentication, articles, feed, profile, social
 ├── utils/
@@ -18,7 +21,8 @@ are set up through the REST API, so UI tests stay fast, independent and focused 
 │   ├── fixtures.ts    Custom fixtures: apiUtils, loggedInPage
 │   ├── testData.ts    Generators for unique users and article titles
 │   └── *.json         Static and data-driven test data
-├── playwright.config.ts
+├── playwright.config.ts          Base config (local runs)
+├── playwright.service.config.ts  Extends the base config to run on Azure Playwright Workspaces
 ├── eslint.config.mjs
 └── tsconfig.json
 ```
@@ -101,3 +105,42 @@ npm run regression -- --workers=1
 
 The Favorites tests change a global counter on the same article, so they use
 `test.describe.configure({ mode: 'default' })` to run sequentially.
+
+## CI/CD
+Tests run automatically in GitHub Actions (`.github/workflows/playwright.yml`) on every push and pull request
+to `main`. Browsers are not installed on the runner: tests run on cloud-hosted browsers in
+**Azure Playwright Workspaces**.
+
+Pipeline steps:
+1. Checkout and Node.js (LTS) setup
+2. `npm ci`
+3. Azure login (`azure/login`) with a service principal
+4. `npx playwright test --config=playwright.service.config.ts --workers=4`
+5. Upload the HTML report as the `playwright-report` artifact (kept for 30 days, also uploaded when tests fail)
+
+`playwright.service.config.ts` extends `playwright.config.ts` and connects to the workspace through
+`@azure/playwright` (authenticated with `DefaultAzureCredential`). Reporters (`list` + `html`) are inherited
+from the base config, so test results are printed in the CI log. The Playwright Workspaces reporter is not
+used.
+
+### Required GitHub secrets
+| Secret                   | Description                                                          |
+|--------------------------|----------------------------------------------------------------------|
+| `AZURE_CREDENTIALS`      | Service principal JSON (`clientId`, `clientSecret`, `tenantId`, `subscriptionId`) with access to the workspace |
+| `PLAYWRIGHT_SERVICE_URL` | Browser endpoint of the Azure Playwright Workspace                   |
+
+### Branch protection
+`main` is protected by a repository ruleset that requires the `test` status check to pass, so changes are
+merged through pull requests:
+```bash
+git switch -c my-change
+git push -u origin my-change   # open a PR, wait for the green check, merge
+```
+
+### Running on Azure locally
+```bash
+az login
+export PLAYWRIGHT_SERVICE_URL=<workspace browser endpoint>
+npx playwright test --config=playwright.service.config.ts
+```
+The test report is available in the GitHub Actions run under **Artifacts → playwright-report**.
