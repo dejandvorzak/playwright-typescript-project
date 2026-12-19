@@ -118,9 +118,10 @@ Pipeline steps:
 4. `npx playwright test --config=playwright.service.config.ts --workers=4`
 5. Upload the HTML report as the `playwright-report` artifact (kept for 30 days, also uploaded when tests fail)
 
-`playwright.service.config.ts` extends `playwright.config.ts`, connects to the workspace through
-`@azure/playwright` (authenticated with `DefaultAzureCredential`) and publishes results to the workspace with
-the `@azure/playwright/reporter`.
+`playwright.service.config.ts` extends `playwright.config.ts` and connects to the workspace through
+`@azure/playwright` (authenticated with `DefaultAzureCredential`). Reporters (`list` + `html`) are inherited
+from the base config, so test results are printed in the CI log. The Playwright Workspaces reporter is not
+used.
 
 ### Required GitHub secrets
 | Secret                   | Description                                                          |
@@ -142,5 +143,4 @@ az login
 export PLAYWRIGHT_SERVICE_URL=<workspace browser endpoint>
 npx playwright test --config=playwright.service.config.ts
 ```
-The test report is available in the GitHub Actions run under **Artifacts → playwright-report**, and in the
-Azure Playwright Workspace portal.
+The test report is available in the GitHub Actions run under **Artifacts → playwright-report**.
