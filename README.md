@@ -1,8 +1,12 @@
 # Playwright + TypeScript Test Automation Framework
 
+[![Playwright Tests](https://github.com/dejandvorzak/playwright-typescript-project/actions/workflows/playwright.yml/badge.svg)](https://github.com/dejandvorzak/playwright-typescript-project/actions/workflows/playwright.yml)
+
 End-to-end test suite for the [RealWorld / Conduit](https://demo.realworld.show/) application, built with
 `@playwright/test`, TypeScript and the Page Object Model. Test preconditions (users, articles, follows, favorites)
 are set up through the REST API, so UI tests stay fast, independent and focused on what they verify.
+The suite runs in a GitHub Actions CI/CD pipeline on every push and pull request, using cloud-hosted browsers
+in Azure Playwright Workspaces.
 
 ## Tech stack
 - [Playwright Test](https://playwright.dev/) – test runner, browser automation and API requests
@@ -118,6 +122,8 @@ Pipeline steps:
 4. `npx playwright test --config=playwright.service.config.ts --workers=4`
 5. Upload the HTML report as the `playwright-report` artifact (kept for 30 days, also uploaded when tests fail)
 
+The test report is available in the GitHub Actions run under **Artifacts → playwright-report**.
+
 `playwright.service.config.ts` extends `playwright.config.ts` and connects to the workspace through
 `@azure/playwright` (authenticated with `DefaultAzureCredential`). Reporters (`list` + `html`) are inherited
 from the base config, so test results are printed in the CI log. The Playwright Workspaces reporter is not
@@ -143,4 +149,3 @@ az login
 export PLAYWRIGHT_SERVICE_URL=<workspace browser endpoint>
 npx playwright test --config=playwright.service.config.ts
 ```
-The test report is available in the GitHub Actions run under **Artifacts → playwright-report**.
